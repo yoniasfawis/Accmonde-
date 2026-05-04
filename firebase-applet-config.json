@@ -1,0 +1,10 @@
+{
+  "apiKey": "mock-api-key",
+  "authDomain": "mock-auth-domain.firebaseapp.com",
+  "projectId": "mock-project-id",
+  "storageBucket": "mock-storage-bucket.appspot.com",
+  "messagingSenderId": "000000000000",
+  "appId": "1:000000000000:web:mockapp",
+  "measurementId": "G-MOCK",
+  "firestoreDatabaseId": "(default)"
+}

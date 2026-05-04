@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a student or admin in the system.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "role": { "enum": ["student", "admin"], "type": "string" },
+        "safetyCode": { "description": "Unique non-sharable code for course access.", "type": "string" },
+        "currentSessionId": { "description": "Used for one-device enforcement.", "type": "string" },
+        "enrolledCourses": { "description": "List of course IDs the user is enrolled in.", "type": "array" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "A course offered by Accmonde.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "priceETB": { "type": "number" },
+        "priceUSD": { "type": "number" },
+        "thumbnail": { "type": "string" },
+        "previewVideoUrl": { "description": "AI-generated short video preview url.", "type": "string" }
+      },
+      "required": ["id", "title", "description", "priceETB", "priceUSD"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "A specific lesson within a course.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "courseId": { "type": "string" },
+        "title": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "resources": { "description": "Links to PDFs, Docs, etc.", "type": "array" },
+        "order": { "type": "number" }
+      },
+      "required": ["id", "courseId", "title"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Link between user and course after payment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "status": { "enum": ["active", "pending", "revoked"], "type": "string" },
+        "safetyCode": { "type": "string" },
+        "enrolledAt": { "format": "date-time", "type": "string" }
+      },
+      "required": ["userId", "courseId", "status"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Log of payment attempts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "gateway": { "enum": ["chapa", "stripe", "paypal", "manual_bank"], "type": "string" },
+        "status": { "enum": ["success", "failed", "pending"], "type": "string" },
+        "receiptUrl": { "description": "For bank transfer receipt images.", "type": "string" },
+        "timestamp": { "format": "date-time", "type": "string" }
+      },
+      "required": ["userId", "amount", "currency", "gateway", "status"]
+    },
+    "Progress": {
+      "title": "Progress",
+      "description": "Tracks lesson completion for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "format": "date-time", "type": "string" }
+      },
+      "required": ["userId", "lessonId", "completed"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "description": "User profiles and metadata.",
+      "schema": "User"
+    },
+    "courses/{courseId}": {
+      "description": "Available courses.",
+      "schema": "Course"
+    },
+    "courses/{courseId}/lessons/{lessonId}": {
+      "description": "Lessons within a course.",
+      "schema": "Lesson"
+    },
+    "enrollments/{enrollmentId}": {
+      "description": "User course access records.",
+      "schema": "Enrollment"
+    },
+    "transactions/{transactionId}": {
+      "description": "Payment logs and receipt uploads.",
+      "schema": "Transaction"
+    },
+    "progress/{progressId}": {
+      "description": "Lesson completion tracking (ID is usually userId_lessonId).",
+      "schema": "Progress"
+    }
+  }
+}
